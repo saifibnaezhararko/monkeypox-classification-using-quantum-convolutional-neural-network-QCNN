@@ -6,7 +6,7 @@ from tqdm import tqdm
 
 def extract_border_from_mask(mask):
     """
-    Extract border/contour coordinates from a tumor mask
+    Extract border/contour coordinates from a monkeypox mask
     """
     if mask.max() == 0:
         # Empty mask, return empty border
@@ -57,7 +57,7 @@ def fix_mat_file_borders(input_folder, output_folder=None):
     print(f"Output folder: {output_folder}")
     print("=" * 70)
 
-    for file in tqdm(files, desc="Fixing tumor borders"):
+    for file in tqdm(files, desc="Fixing monkeypox borders"):
         input_path = os.path.join(input_folder, file)
         output_path = os.path.join(output_folder, file)
 
@@ -68,10 +68,10 @@ def fix_mat_file_borders(input_folder, output_folder=None):
                 label = f_in['cjdata']['label'][:]
                 pid = f_in['cjdata']['PID'][:]
                 image = f_in['cjdata']['image'][:]
-                tumor_mask = f_in['cjdata']['tumorMask'][:]
+                tumor_mask = f_in['cjdata']['lesion_mask'][:]
 
                 # Extract border from mask
-                border = extract_border_from_mask(tumor_mask)
+                border = extract_border_from_mask(monkeypox_mask)
 
                 if len(border) > 0:
                     stats['with_borders'] += 1
@@ -87,14 +87,14 @@ def fix_mat_file_borders(input_folder, output_folder=None):
                 cjdata.create_dataset('label', data=label)
                 cjdata.create_dataset('PID', data=pid)
                 cjdata.create_dataset('image', data=image)
-                cjdata.create_dataset('tumorMask', data=tumor_mask)
+                cjdata.create_dataset('lesion_mask', data=monkeypox_mask)
 
                 # Save extracted border
                 if len(border) > 0:
-                    cjdata.create_dataset('tumorBorder', data=border)
+                    cjdata.create_dataset('lesion_border', data=border)
                 else:
                     # Create empty dataset with proper shape
-                    cjdata.create_dataset('tumorBorder', data=h5py.Empty("f"))
+                    cjdata.create_dataset('lesion_border', data=h5py.Empty("f"))
 
         except Exception as e:
             stats['errors'] += 1
@@ -124,8 +124,8 @@ def verify_borders(folder, num_samples=5):
         path = os.path.join(folder, file)
         with h5py.File(path, 'r') as f:
             label = f['cjdata']['label'][0][0]
-            border = f['cjdata']['tumorBorder'][:]
-            mask = f['cjdata']['tumorMask'][:]
+            border = f['cjdata']['lesion_border'][:]
+            mask = f['cjdata']['lesion_mask'][:]
 
             print(f"\nFile: {file}")
             print(f"  Label: {label}")
@@ -142,7 +142,7 @@ if __name__ == "__main__":
     output_folder = "monkeypox_mat_files_fixed/"
 
     # Create backup folder for fixed files
-    print("Creating fixed .mat files with extracted tumor borders...")
+    print("Creating fixed .mat files with extracted monkeypox borders...")
     print("Original files will be preserved.")
     print()
 

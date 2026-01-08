@@ -28,10 +28,10 @@ def visualize_borders(folder, num_samples=6, save_name='border_check.png'):
         with h5py.File(path, 'r') as f:
             image = f['cjdata']['image'][:]
             label = f['cjdata']['label'][0][0]
-            mask = f['cjdata']['tumorMask'][:]
+            mask = f['cjdata']['lesion_mask'][:]
 
             try:
-                border = f['cjdata']['tumorBorder'][:]
+                border = f['cjdata']['lesion_border'][:]
                 has_border = len(border) > 0
             except:
                 border = np.array([])
@@ -98,10 +98,10 @@ def get_statistics(folder):
 
         with h5py.File(path, 'r') as f:
             label = int(f['cjdata']['label'][0][0])
-            mask = f['cjdata']['tumorMask'][:]
+            mask = f['cjdata']['lesion_mask'][:]
 
             try:
-                border = f['cjdata']['tumorBorder'][:]
+                border = f['cjdata']['lesion_border'][:]
                 border_len = len(border)
             except:
                 border_len = 0

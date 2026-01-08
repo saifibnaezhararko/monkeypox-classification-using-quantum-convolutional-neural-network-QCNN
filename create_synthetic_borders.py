@@ -65,7 +65,7 @@ def extract_border_from_detected_mask(mask):
 
 def create_synthetic_borders(input_folder, output_folder):
     """
-    Create synthetic tumor borders and masks by detecting lesions from images
+    Create synthetic lesion borders and masks by detecting lesions from images
     """
     os.makedirs(output_folder, exist_ok=True)
 
@@ -114,13 +114,13 @@ def create_synthetic_borders(input_folder, output_folder):
                 cjdata.create_dataset('image', data=image)
 
                 # Save detected mask (normalized to 0-1)
-                cjdata.create_dataset('tumorMask', data=(final_mask / 255.0))
+                cjdata.create_dataset('lesion_mask', data=(final_mask / 255.0))
 
                 # Save border
                 if len(border) > 0:
-                    cjdata.create_dataset('tumorBorder', data=border)
+                    cjdata.create_dataset('lesion_border', data=border)
                 else:
-                    cjdata.create_dataset('tumorBorder', data=h5py.Empty("f"))
+                    cjdata.create_dataset('lesion_border', data=h5py.Empty("f"))
 
         except Exception as e:
             stats['errors'] += 1
@@ -155,11 +155,11 @@ def visualize_detection(folder, num_samples=5):
 
         with h5py.File(path, 'r') as f:
             image = f['cjdata']['image'][:]
-            mask = f['cjdata']['tumorMask'][:]
+            mask = f['cjdata']['lesion_mask'][:]
             label = f['cjdata']['label'][0][0]
 
             try:
-                border = f['cjdata']['tumorBorder'][:]
+                border = f['cjdata']['lesion_border'][:]
             except:
                 border = np.array([])
 
@@ -197,7 +197,7 @@ if __name__ == "__main__":
     print("=" * 70)
     print("\nThis script will:")
     print("1. Detect lesion regions from images using image processing")
-    print("2. Create synthetic tumor masks")
+    print("2. Create synthetic lesion masks")
     print("3. Extract borders from detected regions")
     print()
     print("Note: Detection is automatic and may not be perfect!")
